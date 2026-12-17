@@ -7,6 +7,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ---
 
+## [1.9.0] — 2026-12-17
+
+### Added
+- Full-screen player: channel list side panel (menu button).
+
+### Fixed
+- Category Lock: the switch no longer changes before the PIN is entered.
+
 ## [1.8.6] — 2026-11-08
 
 ### Fixed
