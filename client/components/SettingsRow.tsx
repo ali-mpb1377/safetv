@@ -30,6 +30,8 @@ interface SettingsRowProps {
   destructive?: boolean;
   disabled?: boolean;
   rightComponent?: React.ReactNode;
+  /** The switch only changes after onToggle accepts (e.g. after the PIN). */
+  confirmToggle?: boolean;
 }
 
 export function SettingsRow({
@@ -45,6 +47,7 @@ export function SettingsRow({
   destructive = false,
   disabled = false,
   rightComponent,
+  confirmToggle = false,
 }: SettingsRowProps) {
   const { theme } = useTheme();
   const [isFocused, setIsFocused] = useState(false);
@@ -98,16 +101,19 @@ export function SettingsRow({
         ) : null}
       </View>
       {isToggle ? (
-        <Switch
-          value={toggleValue}
-          onValueChange={onToggle}
-          trackColor={{
-            false: theme.backgroundTertiary,
-            true: theme.primary,
-          }}
-          thumbColor="#FFFFFF"
-          testID={`toggle-${title.toLowerCase().replace(/\s/g, "-")}`}
-        />
+        <View pointerEvents={confirmToggle ? "none" : "auto"}>
+          <Switch
+            focusable={!confirmToggle}
+            value={toggleValue}
+            onValueChange={onToggle}
+            trackColor={{
+              false: theme.backgroundTertiary,
+              true: theme.primary,
+            }}
+            thumbColor="#FFFFFF"
+            testID={`toggle-${title.toLowerCase().replace(/\s/g, "-")}`}
+          />
+        </View>
       ) : null}
       {value ? (
         <ThemedText

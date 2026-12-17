@@ -60,6 +60,7 @@ import {
   NativeSubtitleTrack,
 } from "../../modules/tv-player/src/index";
 import { TVFocusablePressable } from "@/components/TVFocusablePressable";
+import { ChannelListPanel } from "@/components/ChannelListPanel";
 
 const isTV = Platform.isTV;
 
@@ -135,6 +136,8 @@ export interface AdvancedVideoPlayerProps {
   recentChannels?: Channel[];
   onError?: (error: string) => void;
   onBack?: () => void;
+  /** Channels of the list being watched, for the side panel. */
+  channelList?: Channel[];
   onNext?: () => void;
   onPrevious?: () => void;
   onChannelSelect?: (channelId: string) => void;
@@ -199,6 +202,7 @@ export const AdvancedVideoPlayer = React.memo(function AdvancedVideoPlayer({
   onNext,
   onPrevious,
   onChannelSelect,
+  channelList,
   isFavorite,
   onFavoritePress,
   isLive = true,
@@ -347,6 +351,9 @@ export const AdvancedVideoPlayer = React.memo(function AdvancedVideoPlayer({
   // Modals
   const [showStopAudioModal, setShowStopAudioModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showChannelList, setShowChannelList] = useState(false);
+  const channelListOpenRef = useRef(false);
+  channelListOpenRef.current = showChannelList;
   const [showQualityModal, setShowQualityModal] = useState(false);
   const [showAudioModal, setShowAudioModal] = useState(false);
   const [showSubtitleModal, setShowSubtitleModal] = useState(false);
@@ -884,7 +891,8 @@ export const AdvancedVideoPlayer = React.memo(function AdvancedVideoPlayer({
     if (!TVEventHandler?.addListener) return;
 
     const subscription = TVEventHandler.addListener((evt: any) => {
-      if (!evt) return;
+      // The channel list handles the D-pad itself while open.
+      if (!evt || channelListOpenRef.current) return;
       const { eventType } = evt;
 
       if (["up", "down", "playPause"].includes(eventType)) {
@@ -2000,6 +2008,28 @@ export const AdvancedVideoPlayer = React.memo(function AdvancedVideoPlayer({
 
               {/* Right tool buttons */}
               <View style={st.bottomRight}>
+                {/* Channel list */}
+                {channelList && channelList.length > 1 ? (
+                  <TVFocusablePressable
+                    onPress={() => {
+                      setShowControls(false);
+                      setShowChannelList(true);
+                    }}
+                    baseStyle={st.toolBtn}
+                    focusedStyle={{
+                      ...st.toolBtnFocused,
+                      borderColor: theme.primary,
+                    }}
+                    focusable={controlsFocusable}
+                    accessibilityLabel="Channel list"
+                    nextFocusUp={nh.seekBar ?? nh.playPause}
+                    nextFocusRight={nh.settingsBtn}
+                    onLayout={(e) => updateNh("firstTool", e)}
+                  >
+                    <Ionicons name="menu" size={20} color="#fff" />
+                  </TVFocusablePressable>
+                ) : null}
+
                 {/* Settings */}
                 <TVFocusablePressable
                   onPress={() => setShowSettingsModal(true)}
@@ -2015,7 +2045,9 @@ export const AdvancedVideoPlayer = React.memo(function AdvancedVideoPlayer({
                   nextFocusRight={nh.bgAudioBtn}
                   onLayout={(e) => {
                     updateNh("settingsBtn", e);
-                    updateNh("firstTool", e);
+                    if (!channelList || channelList.length <= 1) {
+                      updateNh("firstTool", e);
+                    }
                   }}
                 >
                   <Ionicons name="settings-outline" size={20} color="#fff" />
@@ -2388,6 +2420,21 @@ export const AdvancedVideoPlayer = React.memo(function AdvancedVideoPlayer({
           </View>
         </View>
       </Modal>
+
+      {showChannelList && channelList ? (
+        <ChannelListPanel
+          channels={channelList}
+          currentId={channelId}
+          onClose={() => setShowChannelList(false)}
+          onSelect={(id) => {
+            setShowChannelList(false);
+            if (isBackgroundPlayingRef.current && id !== channelId) {
+              TvPlayerCommands.disableBackgroundAudio(tvPlayerRef);
+            }
+            onChannelSelect?.(id);
+          }}
+        />
+      ) : null}
 
       {/* ── Settings modal ──────────────────────────────────────────── */}
       <Modal

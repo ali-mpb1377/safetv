@@ -245,6 +245,13 @@ export default function PlayerScreen() {
     [reportPlaybackForbidden, channel?.viaServer],
   );
 
+  // Same list that next / previous follow.
+  const channelList = useMemo(() => {
+    const queue = getPlaybackQueue();
+    if (queue?.some((ch) => ch.id === channelId)) return queue;
+    return playlist?.channels.filter((ch) => ch.group === channel?.group);
+  }, [playlist, channelId, channel?.group]);
+
   const drmConfig = useMemo((): DRMConfig | undefined => {
     // Prefer KODIPROP-extracted DRM from the playlist
     if (
@@ -343,6 +350,7 @@ export default function PlayerScreen() {
         onNext={() => handleChannelNav("next")}
         onPrevious={() => handleChannelNav("prev")}
         onChannelSelect={handleChannelSelect}
+        channelList={channelList}
         isFavorite={isFavorite}
         onFavoritePress={handleFavorite}
         isLive={channel.isLive !== false}

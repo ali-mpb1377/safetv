@@ -133,6 +133,7 @@ export function CategoryVisibility() {
                   title={cat}
                   subtitle={`${counts[cat] || 0} channels`}
                   isToggle
+                  confirmToggle={isLockActive}
                   toggleValue={!hidden.has(cat)}
                   onToggle={(value) => handleToggle(cat, value)}
                 />
